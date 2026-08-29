@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Base.Theme.Clima" parent="android:style/Theme.Material.Light.NoActionBar">
+    </style>
+
+    <style name="Theme.Clima" parent="Base.Theme.Clima">
+    </style>
+
+</resources>
