@@ -74,6 +74,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.foundation.clickable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers.Main
+import androidx.compose.ui.text.style.TextAlign
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1314,14 +1315,21 @@ fun HourlyForecast(
                 weather.is_day[i] == 1
             )
 
+            val description = weatherDescription(
+                weather.weather_code[i]
+            )
+
             Column(
                 modifier = Modifier
-                    .width(75.dp)
+                    .width(85.dp)
                     .background(
                         Color.White.copy(alpha = 0.14f),
                         RoundedCornerShape(20.dp)
                     )
-                    .padding(vertical = 15.dp),
+                    .padding(
+                        vertical = 15.dp,
+                        horizontal = 5.dp
+                    ),
 
                 horizontalAlignment =
                     Alignment.CenterHorizontally
@@ -1345,7 +1353,20 @@ fun HourlyForecast(
                 )
 
                 Spacer(
-                    modifier = Modifier.height(10.dp)
+                    modifier = Modifier.height(6.dp)
+                )
+
+                Text(
+                    text = description,
+                    color = Color.White.copy(alpha = 0.85f),
+                    fontSize = 9.sp,
+                    textAlign = TextAlign.Center,
+                    maxLines = 2,
+                    lineHeight = 9.sp
+                )
+
+                Spacer(
+                    modifier = Modifier.height(8.dp)
                 )
 
                 Text(
@@ -1387,6 +1408,10 @@ fun DailyForecast(
                 true
             )
 
+            val description = weatherDescription(
+                weather.weather_code[i]
+            )
+
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1410,15 +1435,31 @@ fun DailyForecast(
                     modifier = Modifier.weight(1f)
                 )
 
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = Color(0xFFFFD76A),
-                    modifier = Modifier.size(32.dp)
-                )
+                Column(
+                    horizontalAlignment =
+                        Alignment.CenterHorizontally,
+                    modifier = Modifier.width(100.dp)
+                ) {
+
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = Color(0xFFFFD76A),
+                        modifier = Modifier.size(32.dp)
+                    )
+
+                    Text(
+                        text = description,
+                        color = Color.White.copy(alpha = 0.85f),
+                        fontSize = 9.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        lineHeight = 9.sp
+                    )
+                }
 
                 Spacer(
-                    modifier = Modifier.width(20.dp)
+                    modifier = Modifier.width(10.dp)
                 )
 
                 Text(
