@@ -75,6 +75,7 @@ import androidx.compose.foundation.clickable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers.Main
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.TextButton
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -605,6 +606,10 @@ fun WeatherScreenReal(
     onCitySelected: (CityResult) -> Unit
 ) {
 
+    var useFahrenheit by remember {
+        mutableStateOf(false)
+    }
+
     val current = weather.current
 
     val isDay = current.is_day == 1
@@ -693,6 +698,19 @@ fun WeatherScreenReal(
             ) {
 
                 Column {
+
+                    TextButton(
+                        onClick = {
+                            useFahrenheit = !useFahrenheit
+                        }
+                    ) {
+                        Text(
+                            text = if (useFahrenheit) "°F" else "°C",
+                            color = Color.White,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
 
                     Text(
                         text = "Clima",
@@ -906,9 +924,12 @@ fun WeatherScreenReal(
                     )
 
                     Text(
-                        text = "${current.temperature_2m.toInt()}°",
+                        text = "${convertTemperature(
+                            current.temperature_2m,
+                            useFahrenheit
+                        )}°${if (useFahrenheit) "F" else "C"}",
                         color = Color.White,
-                        fontSize = 92.sp,
+                        fontSize = 60.sp,
                         fontWeight = FontWeight.Light,
                         letterSpacing = (-3).sp
                     )
@@ -1001,7 +1022,8 @@ fun WeatherScreenReal(
                 HourlyForecast(
                     weather = weather.hourly,
                     timezone = weather.timezone,
-                    currentTime = weather.current.time
+                    currentTime = weather.current.time,
+                    useFahrenheit = useFahrenheit
                 )
             }
 
@@ -1032,7 +1054,8 @@ fun WeatherScreenReal(
             ) {
 
                 DailyForecast(
-                    weather = weather.daily
+                    weather = weather.daily,
+                    useFahrenheit = useFahrenheit
                 )
             }
 
@@ -1265,7 +1288,8 @@ fun ClearNightIcon(
 fun HourlyForecast(
     weather: HourlyWeather,
     timezone: String,
-    currentTime: String
+    currentTime: String,
+    useFahrenheit: Boolean
 ) {
 
     Row(
@@ -1307,8 +1331,10 @@ fun HourlyForecast(
                 .substringAfter("T")
                 .substringBefore(":")
 
-            val temperature =
-                weather.temperature_2m[i].toInt()
+            val temperature = convertTemperature(
+                weather.temperature_2m[i],
+                useFahrenheit
+            )
 
             val icon = weatherIcon(
                 weather.weather_code[i],
@@ -1370,7 +1396,7 @@ fun HourlyForecast(
                 )
 
                 Text(
-                    text = "${temperature}°",
+                    text = "${temperature}°${if (useFahrenheit) "F" else "C"}",
                     color = Color.White,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
@@ -1382,7 +1408,8 @@ fun HourlyForecast(
 
 @Composable
 fun DailyForecast(
-    weather: DailyWeather
+    weather: DailyWeather,
+    useFahrenheit: Boolean
 ) {
 
     Column(
@@ -1464,8 +1491,14 @@ fun DailyForecast(
 
                 Text(
                     text =
-                        "${weather.temperature_2m_min[i].toInt()}° / " +
-                                "${weather.temperature_2m_max[i].toInt()}°",
+                        "${convertTemperature(
+                            weather.temperature_2m_min[i],
+                            useFahrenheit
+                        )}° / " +
+                                "${convertTemperature(
+                                    weather.temperature_2m_max[i],
+                                    useFahrenheit
+                                )}°${if (useFahrenheit) "F" else "C"}",
 
                     color = Color.White,
                     fontSize = 16.sp,
@@ -1559,4 +1592,16 @@ fun StormIcon(
         tint = Color(0xFFFFD54F),
         modifier = modifier
     )
+}
+
+
+fun convertTemperature(
+    celsius: Double,
+    useFahrenheit: Boolean
+): Int {
+    return if (useFahrenheit) {
+        (celsius * 9 / 5 + 32).toInt()
+    } else {
+        celsius.toInt()
+    }
 }
