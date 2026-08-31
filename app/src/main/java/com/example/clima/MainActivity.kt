@@ -71,6 +71,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.foundation.clickable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers.Main
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -225,10 +228,20 @@ fun WeatherApp() {
                 isSearching.value = true
                 error.value = null
 
-                searchResults.value =
+                val results =
                     WeatherRepository.searchCity(name)
 
+                searchResults.value = results
+
                 isSearching.value = false
+
+                println("RESULTADOS: ${results.size}")
+
+                results.forEach { city ->
+                    println(
+                        "${city.name} - ${city.admin1} - ${city.country}"
+                    )
+                }
 
             } catch (e: Exception) {
 
@@ -236,6 +249,8 @@ fun WeatherApp() {
 
                 error.value =
                     "Erro ao pesquisar cidade: ${e.message}"
+
+                println("ERRO PESQUISA: ${e.message}")
             }
         }
     }
@@ -310,7 +325,40 @@ fun WeatherApp() {
 
     WeatherScreenReal(
         weather = weather.value!!,
-        cityName = cityName.value
+        cityName = cityName.value,
+        searchResults = searchResults.value,
+        isSearching = isSearching.value,
+        onSearch = { city ->
+            searchCity(city)
+        },
+        onCitySelected = { city ->
+
+            kotlinx.coroutines.CoroutineScope(
+                kotlinx.coroutines.Dispatchers.Main
+            ).launch {
+
+                try {
+
+                    error.value = null
+
+                    weather.value =
+                        WeatherRepository.getWeather(
+                            latitude = city.latitude,
+                            longitude = city.longitude
+                        )
+
+                    cityName.value =
+                        "${city.name}, ${city.admin1 ?: city.country ?: ""}"
+
+                    searchResults.value = emptyList()
+
+                } catch (e: Exception) {
+
+                    error.value =
+                        "Erro ao buscar clima: ${e.message}"
+                }
+            }
+        }
     )
 }
 
@@ -549,7 +597,11 @@ fun HourCard(
 @Composable
 fun WeatherScreenReal(
     weather: WeatherResponse,
-    cityName: String
+    cityName: String,
+    searchResults: List<CityResult>,
+    isSearching: Boolean,
+    onSearch: (String) -> Unit,
+    onCitySelected: (CityResult) -> Unit
 ) {
 
     val current = weather.current
@@ -601,38 +653,13 @@ fun WeatherScreenReal(
             .fillMaxSize()
             .background(background)
     ) {
-        // Luz decorativa no fundo
-        Box(
-            modifier = Modifier
-                .size(280.dp)
-                .offset(
-                    x = (-80).dp,
-                    y = (-40).dp
-                )
-                .background(
-                    color = if (isDay) {
-                        Color(0xFFFFD76A).copy(alpha = 0.18f)
-                    } else {
-                        Color(0xFF647DFF).copy(alpha = 0.18f)
-                    },
-                    shape = CircleShape
-                )
-        )
 
-        // Segunda luz decorativa
-        Box(
-            modifier = Modifier
-                .size(240.dp)
-                .align(Alignment.BottomEnd)
-                .offset(
-                    x = 80.dp,
-                    y = 80.dp
-                )
-                .background(
-                    color = Color.White.copy(alpha = 0.08f),
-                    shape = CircleShape
-                )
-        )
+
+
+
+
+
+
 
 
 
@@ -707,11 +734,61 @@ fun WeatherScreenReal(
 
             SearchCityBar(
                 onSearch = { city ->
-
-                    println("Cidade pesquisada: $city")
-
+                    onSearch(city)
                 }
             )
+
+            if (isSearching) {
+
+                Text(
+                    text = "Pesquisando...",
+                    color = Color.White.copy(alpha = 0.75f),
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(top = 10.dp)
+                )
+
+            } else if (searchResults.isNotEmpty()) {
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp)
+                ) {
+
+                    searchResults.forEach { city ->
+
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp)
+                                .clickable {
+                                    onCitySelected(city)
+                                },
+                            shape = RoundedCornerShape(15.dp),
+                            color = Color.White.copy(alpha = 0.15f)
+                        ) {
+
+                            Column(
+                                modifier = Modifier.padding(14.dp)
+                            ) {
+
+                                Text(
+                                    text = city.name,
+                                    color = Color.White,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold
+                                )
+
+                                Text(
+                                    text = "${city.admin1 ?: ""}, ${city.country ?: ""}",
+                                    color = Color.White.copy(alpha = 0.7f),
+                                    fontSize = 13.sp
+                                )
+                            }
+                        }
+                    }
+                }
+            }
 
             Spacer(
                 modifier = Modifier.height(20.dp)
@@ -775,18 +852,52 @@ fun WeatherScreenReal(
 
                     } else {
 
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = description,
 
-                            tint = if (isDay) {
-                                Color(0xFFFFD76A)
-                            } else {
-                                Color(0xFFE5EBFF)
-                            },
 
-                            modifier = Modifier.size(115.dp)
-                        )
+
+                        if (
+                            current.weather_code == 95 ||
+                            current.weather_code == 96 ||
+                            current.weather_code == 99
+                        ) {
+
+                            StormIcon(
+                                modifier = Modifier.size(115.dp)
+                            )
+
+                        } else if (current.weather_code == 65) {
+
+                            HeavyRainIcon(
+                                modifier = Modifier.size(115.dp)
+                            )
+
+                        } else if (current.weather_code in 61..63) {
+
+                            RainIcon(
+                                modifier = Modifier.size(115.dp)
+                            )
+
+                        } else if (current.weather_code in 80..82) {
+
+                            StormIcon(
+                                modifier = Modifier.size(115.dp)
+                            )
+
+                        } else {
+
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = description,
+
+                                tint = if (isDay) {
+                                    Color(0xFFFFD76A)
+                                } else {
+                                    Color(0xFFE5EBFF)
+                                },
+
+                                modifier = Modifier.size(115.dp)
+                            )
+                        }
                     }
 
                     Spacer(
@@ -887,7 +998,9 @@ fun WeatherScreenReal(
             ) {
 
                 HourlyForecast(
-                    weather = weather.hourly
+                    weather = weather.hourly,
+                    timezone = weather.timezone,
+                    currentTime = weather.current.time
                 )
             }
 
@@ -1149,7 +1262,9 @@ fun ClearNightIcon(
 
 @Composable
 fun HourlyForecast(
-    weather: HourlyWeather
+    weather: HourlyWeather,
+    timezone: String,
+    currentTime: String
 ) {
 
     Row(
@@ -1161,12 +1276,31 @@ fun HourlyForecast(
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
 
+        println("HORARIOS API: ${weather.time.take(15)}")
+
+        val currentHour = currentTime
+            .substringAfter("T")
+            .substringBefore(":")
+            .toInt()
+
+        val startIndex = weather.time.indexOfFirst { time ->
+            time.substringAfter("T")
+                .substringBefore(":")
+                .toInt() > currentHour
+        }
+
+        val firstIndex = if (startIndex == -1) {
+            0
+        } else {
+            startIndex
+        }
+
         val amount = minOf(
-            12,
+            firstIndex + 12,
             weather.time.size
         )
 
-        for (i in 0 until amount) {
+        for (i in firstIndex until amount) {
 
             val hour = weather.time[i]
                 .substringAfter("T")
@@ -1301,3 +1435,87 @@ fun DailyForecast(
     }
 }
 
+@Composable
+fun RainIcon(
+    modifier: Modifier = Modifier
+) {
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+
+        Icon(
+            imageVector = Icons.Default.Cloud,
+            contentDescription = "Chuva",
+            tint = Color.White,
+            modifier = Modifier.size(65.dp)
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(3.dp)
+        ) {
+
+            repeat(3) {
+
+                Icon(
+                    imageVector = Icons.Default.WaterDrop,
+                    contentDescription = null,
+                    tint = Color(0xFF8FD3FF),
+                    modifier = Modifier.size(15.dp)
+                )
+            }
+        }
+    }
+}
+
+
+@Composable
+fun HeavyRainIcon(
+    modifier: Modifier = Modifier
+) {
+
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+
+        Icon(
+            imageVector = Icons.Default.Cloud,
+            contentDescription = "Chuva forte",
+            tint = Color.White,
+            modifier = Modifier.size(65.dp)
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+
+            repeat(5) {
+
+                Icon(
+                    imageVector = Icons.Default.WaterDrop,
+                    contentDescription = null,
+                    tint = Color(0xFF75C9FF),
+                    modifier = Modifier.size(15.dp)
+                )
+            }
+        }
+    }
+}
+
+
+@Composable
+fun StormIcon(
+    modifier: Modifier = Modifier
+) {
+
+    Icon(
+        imageVector = Icons.Default.Thunderstorm,
+        contentDescription = "Tempestade",
+        tint = Color(0xFFFFD54F),
+        modifier = modifier
+    )
+}

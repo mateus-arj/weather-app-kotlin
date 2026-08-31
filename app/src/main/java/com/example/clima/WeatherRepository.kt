@@ -13,8 +13,14 @@ object WeatherRepository {
     private val api =
         retrofit.create(WeatherApi::class.java)
 
+
+    private val geocodingRetrofit = Retrofit.Builder()
+        .baseUrl("https://geocoding-api.open-meteo.com/")
+        .addConverterFactory(GsonConverterFactory.create())
+        .build()
+
     private val geocodingApi =
-        retrofit.create(GeocodingApi::class.java)
+        geocodingRetrofit.create(GeocodingApi::class.java)
 
 
     suspend fun getWeather(

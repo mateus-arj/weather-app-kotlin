@@ -3,7 +3,8 @@ package com.example.clima
 data class WeatherResponse(
     val current: CurrentWeather,
     val hourly: HourlyWeather,
-    val daily: DailyWeather
+    val daily: DailyWeather,
+    val timezone: String
 )
 
 data class GeocodingResponse(
@@ -24,7 +25,8 @@ data class CurrentWeather(
     val apparent_temperature: Double,
     val weather_code: Int,
     val wind_speed_10m: Double,
-    val is_day: Int
+    val is_day: Int,
+    val time: String
 )
 
 data class HourlyWeather(
