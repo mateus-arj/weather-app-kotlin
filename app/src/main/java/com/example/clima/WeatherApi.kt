@@ -20,7 +20,7 @@ interface WeatherApi {
 
         @Query("daily")
         daily: String =
-            "weather_code,temperature_2m_max,temperature_2m_min",
+            "weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max",
 
         @Query("timezone")
         timezone: String = "auto"

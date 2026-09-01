@@ -1040,7 +1040,7 @@ fun WeatherScreenReal(
             // ====================================================
 
             Text(
-                text = "Próximos dias",
+                text = "Previsão de Chuva",
                 color = Color.White,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
@@ -1440,16 +1440,7 @@ fun DailyForecast(
                 .substringAfter("-")
                 .replace("-", "/")
 
-            val icon = weatherIcon(
-                weather.weather_code[i],
-                true
-            )
-
-            val description = weatherDescription(
-                weather.weather_code[i]
-            )
-
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
@@ -1459,46 +1450,89 @@ fun DailyForecast(
                     .padding(
                         horizontal = 18.dp,
                         vertical = 14.dp
-                    ),
-
-                verticalAlignment =
-                    Alignment.CenterVertically
+                    )
             ) {
 
+                // DATA
                 Text(
                     text = day,
                     color = Color.White,
                     fontSize = 15.sp,
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.align(
+                        Alignment.CenterStart
+                    )
                 )
 
+                // NUVEM + 3 GOTAS + PORCENTAGEM
                 Column(
                     horizontalAlignment =
                         Alignment.CenterHorizontally,
-                    modifier = Modifier.width(100.dp)
+                    modifier = Modifier.align(
+                        Alignment.Center
+                    )
                 ) {
 
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = Color(0xFFFFD76A),
-                        modifier = Modifier.size(32.dp)
-                    )
+                    Box(
+                        modifier = Modifier.size(32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
 
+                        // Nuvem
+                        Icon(
+                            imageVector = Icons.Filled.Cloud,
+                            contentDescription = "Chuva",
+                            tint = Color.White,
+                            modifier = Modifier
+                                .size(30.dp)
+                                .offset(y = (-3).dp)
+                        )
+
+                        // Três gotas
+                        Row(
+                            horizontalArrangement =
+                                Arrangement.spacedBy(2.dp),
+                            modifier = Modifier.offset(
+                                y = 11.dp
+                            )
+                        ) {
+
+                            Icon(
+                                imageVector =
+                                    Icons.Filled.WaterDrop,
+                                contentDescription = null,
+                                tint = Color(0xFF64B5F6),
+                                modifier = Modifier.size(7.dp)
+                            )
+
+                            Icon(
+                                imageVector =
+                                    Icons.Filled.WaterDrop,
+                                contentDescription = null,
+                                tint = Color(0xFF64B5F6),
+                                modifier = Modifier.size(7.dp)
+                            )
+
+                            Icon(
+                                imageVector =
+                                    Icons.Filled.WaterDrop,
+                                contentDescription = null,
+                                tint = Color(0xFF64B5F6),
+                                modifier = Modifier.size(7.dp)
+                            )
+                        }
+                    }
+
+                    // Porcentagem
                     Text(
-                        text = description,
-                        color = Color.White.copy(alpha = 0.85f),
-                        fontSize = 9.sp,
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        lineHeight = 9.sp
+                        text =
+                            "${weather.precipitation_probability_max[i]}%",
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold
                     )
                 }
 
-                Spacer(
-                    modifier = Modifier.width(10.dp)
-                )
-
+                // TEMPERATURAS
                 Text(
                     text =
                         "${convertTemperature(
@@ -1512,7 +1546,11 @@ fun DailyForecast(
 
                     color = Color.White,
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+
+                    modifier = Modifier.align(
+                        Alignment.CenterEnd
+                    )
                 )
             }
         }
