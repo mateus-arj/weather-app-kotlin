@@ -76,6 +76,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers.Main
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextFieldDefaults
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -325,11 +326,14 @@ fun WeatherApp() {
         return
     }
 
+    val isDay = weather.value!!.current.is_day == 1
+
     WeatherScreenReal(
         weather = weather.value!!,
         cityName = cityName.value,
         searchResults = searchResults.value,
         isSearching = isSearching.value,
+        isDay = isDay,
         onSearch = { city ->
             searchCity(city)
         },
@@ -602,9 +606,10 @@ fun WeatherScreenReal(
     cityName: String,
     searchResults: List<CityResult>,
     isSearching: Boolean,
+    isDay: Boolean,
     onSearch: (String) -> Unit,
     onCitySelected: (CityResult) -> Unit
-) {
+){
 
     var useFahrenheit by remember {
         mutableStateOf(false)
@@ -752,9 +757,8 @@ fun WeatherScreenReal(
             )
 
             SearchCityBar(
-                onSearch = { city ->
-                    onSearch(city)
-                }
+                isDay = isDay,
+                onSearch = onSearch
             )
 
             if (isSearching) {
@@ -1068,6 +1072,7 @@ fun WeatherScreenReal(
 
 @Composable
 fun SearchCityBar(
+    isDay: Boolean,
     onSearch: (String) -> Unit
 ) {
 
@@ -1091,7 +1096,11 @@ fun SearchCityBar(
             singleLine = true,
             placeholder = {
                 Text("Pesquisar cidade")
-            }
+            },
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedTextColor = if (isDay) Color.Black else Color.White,
+                unfocusedTextColor = if (isDay) Color.Black else Color.White
+            )
         )
 
         Button(
@@ -1388,7 +1397,8 @@ fun HourlyForecast(
                     fontSize = 9.sp,
                     textAlign = TextAlign.Center,
                     maxLines = 2,
-                    lineHeight = 9.sp
+                    lineHeight = 9.sp,
+                    modifier = Modifier.height(20.dp)
                 )
 
                 Spacer(
